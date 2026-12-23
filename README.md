@@ -52,6 +52,8 @@ Abre **http://localhost:3000** en **Chrome**. La primera vez pide crear la cuent
 
 ## Cómo se usa
 
+Manual paso a paso para la head of sales: [docs/manual-coach.md](docs/manual-coach.md).
+
 **Head of sales (coach)**
 1. **Usuarios**: agrega a cada hunter con su nombre y correo. La primera vez que entran, ellos crean su PIN. Si lo olvidan, se lo reinicias desde ahí mismo.
 2. **Tareas → Nueva tarea**:
@@ -87,7 +89,8 @@ El navegador solo da permiso al micrófono en `localhost` o en sitios con **http
 - **Esfuerzo del evaluador**: déjalo en Alto o más, porque no es en vivo.
 - **Voz del cliente**: Kokoro (la más natural), las voces de macOS, OmniVoice (experimental) o la voz del navegador.
 - **Reconocimiento de voz**: por defecto **Rápido**: Chrome transcribe mientras el hunter habla (así el cliente contesta antes; la voz pasa por el servicio de Google) y Whisper, en paralelo y local, reemplaza ese texto por uno más preciso, que es el que usa la evaluación y escucha el coach. También hay "Solo Whisper" (todo local, más lento) y "Solo navegador".
-- **Silencio para cerrar el turno**: 1,1 s por defecto.
+- **Silencio para cerrar el turno**: 0,9 s por defecto.
+- **Clientes que hablan rápido**: Nunca, A veces (1 de cada 4 llamados) o Siempre. Entrena los nervios.
 
 ## Dónde quedan los datos
 
