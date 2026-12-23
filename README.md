@@ -81,7 +81,8 @@ Manual paso a paso para la head of sales: [docs/manual-coach.md](docs/manual-coa
 
 El navegador solo da permiso al micrófono en `localhost` o en sitios con **https**. Por eso hoy:
 - funciona en el Mac donde corre la app;
-- para que otros entren desde su computador hay que publicarla con https: subirla a un servidor (el siguiente paso cuando exista el repo) o usar un túnel seguro, como Tailscale o Cloudflare Tunnel. Por http con la IP de la red el micrófono **no** funciona.
+- para que otros entren desde su computador, corre `./scripts/publicar.sh`: abre un túnel de Cloudflare con https hacia este Mac (la voz y los datos siguen aquí), evita que el Mac se duerma e imprime el link (queda en `logs/url-publica.txt`). Requiere `cloudflared`. El link cambia cada vez que se corre; para uno fijo hace falta un túnel con nombre en una cuenta de Cloudflare. Por http con la IP de la red el micrófono **no** funciona.
+- El login tiene bloqueo por cuenta (5 PIN malos = 10 min) y por conexión (15 intentos fallidos = 10 min).
 
 ## Ajustes (menú Ajustes, solo coach)
 

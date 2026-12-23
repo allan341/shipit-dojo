@@ -14,25 +14,22 @@ El objetivo de cada llamado es el mismo de la vida real: **salir con una reunió
 
 ---
 
-## 2. Antes de partir: dónde se usa
+## 2. Antes de partir: cómo se entra
 
-Hoy el Dojo funciona **en un solo Mac** (el navegador solo deja usar el micrófono en el mismo computador donde corre la app, mientras no esté publicada en internet con conexión segura).
+El Dojo se abre con un **link** (empieza con `https://`) que te manda Allan. Funciona desde cualquier computador, en **Chrome**, idealmente con audífonos con micrófono. Los hunters entran con el mismo link.
 
-Eso significa que, por ahora:
+Ten en cuenta:
 
-1. La app queda instalada en un Mac (el tuyo o uno compartido del equipo). La instalación la hace Allan o alguien de tecnología (ver el anexo al final).
-2. Los hunters practican **en ese Mac**, en **Chrome**, idealmente con audífonos con micrófono.
-3. Cada uno entra con su correo y su PIN, así que todo queda separado por persona y tú ves los resultados de todos.
-
-Cuando la app esté publicada en internet, cada hunter podrá practicar desde su propio computador. Ese es el siguiente paso.
+1. La app corre en el Mac de Allan. Si ese Mac se apaga o pierde internet, el link deja de funcionar hasta que lo vuelva a levantar.
+2. Cada vez que se vuelve a levantar, **el link cambia**. Allan les manda el nuevo.
+3. La primera vez, Chrome te pide permiso para usar el micrófono: aprieta **Permitir**.
 
 ---
 
 ## 3. Tu primer ingreso
 
-1. En el Mac del Dojo, abre **Chrome** y entra a **http://localhost:3000**.
-2. Si la app es nueva, te pide crear la **cuenta de coach**: tu nombre, tu correo y un PIN de 4 dígitos que tú eliges.
-   - Si Allan ya creó la cuenta de coach, pídele que te agregue en **Usuarios** con rol **Coach**. La primera vez que entres, tú creas tu PIN.
+1. Abre el link en **Chrome**.
+2. Escribe tu correo de Shipit. Allan ya te dejó creada como **Coach**, así que la primera vez la app te pide **crear tu PIN** de 4 dígitos. Desde ahí entras siempre con correo y PIN.
 3. Fíjate si arriba aparece una franja amarilla que dice **"Modo demo"**. Si aparece, falta la llave de la inteligencia artificial y los clientes responden con reglas simples. Avísale a Allan.
 
 ---
@@ -125,7 +122,7 @@ Cada llamado de práctica cuesta entre **US$0,20 y US$0,30** (cliente más evalu
 | El cliente interrumpe al hunter | En Ajustes, sube el silencio para cerrar el turno (1,1 o 1,3 s). |
 | "No se pudo evaluar este llamado" | Aprieta **Reintentar**. Si sigue fallando, avisa a Allan. |
 | Un hunter olvidó su PIN | Usuarios → **Reiniciar PIN**. |
-| La página no carga | La app no está corriendo en el Mac. Avisa a Allan (o ver anexo). |
+| La página no carga | El Mac de Allan está apagado o el link cambió. Pídele el link nuevo. |
 
 ---
 
@@ -141,4 +138,4 @@ cd shipit-dojo
 ./start.sh                  # levanta la app en http://localhost:3000
 ```
 
-Para encenderla otro día basta con `./start.sh` dentro de la carpeta. Los datos (usuarios, tareas, llamados y audios) quedan en `web/data/`; para respaldar, copia esa carpeta. Más detalle en el README del repositorio.
+Para usarla solo en ese Mac basta con `./start.sh` (http://localhost:3000). Para dejarla disponible por internet con https (necesario para el micrófono en otros computadores), corre `./scripts/publicar.sh`: levanta la app, abre un túnel de Cloudflare (requiere `cloudflared`), evita que el Mac se duerma e imprime el link. El link cambia cada vez que se corre. Los datos (usuarios, tareas, llamados y audios) quedan en `web/data/`; para respaldar, copia esa carpeta. Más detalle en el README del repositorio.
