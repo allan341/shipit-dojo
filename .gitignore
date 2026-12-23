@@ -1,0 +1,22 @@
+# secretos y datos locales
+.env
+.env*.local
+web/data/
+logs/
+
+# voz: entorno y modelos descargados
+voice/.venv/
+voice/models/
+voice/voices/
+__pycache__/
+
+.DS_Store
+video/
+web/node_modules/
+web/.next/
+node_modules/
+*.tsbuildinfo
+web/next-env.d.ts
+
+# investigación interna (notas de CRM): no se publica
+research/

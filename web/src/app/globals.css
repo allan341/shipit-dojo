@@ -1,0 +1,71 @@
+@import "tailwindcss";
+
+/* Paleta Shipit: navy, star-blue, maximum-blue. Fuente Geist. */
+:root {
+  --background: #f5f7fb;
+  --foreground: #0b1b36;
+  --navy: #0b1f44;
+  --star: #2563eb;
+  --maxblue: #3fa9f5;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-navy: var(--navy);
+  --color-star: var(--star);
+  --color-maxblue: var(--maxblue);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-geist-sans), system-ui, sans-serif;
+}
+
+@layer components {
+  .card {
+    @apply rounded-2xl bg-white border border-slate-200/80 shadow-sm;
+  }
+  .btn,
+  .btn-primary,
+  .btn-dark,
+  .btn-ghost,
+  .btn-danger {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold transition disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer;
+  }
+  .btn-primary {
+    @apply bg-star text-white hover:bg-blue-700;
+  }
+  .btn-dark {
+    @apply bg-navy text-white hover:bg-slate-800;
+  }
+  .btn-ghost {
+    @apply bg-white text-navy border border-slate-200 hover:bg-slate-50;
+  }
+  .btn-danger {
+    @apply bg-red-600 text-white hover:bg-red-700;
+  }
+  .input {
+    @apply w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-star focus:ring-2 focus:ring-blue-100;
+  }
+  .label {
+    @apply block text-xs font-semibold uppercase tracking-wide text-slate-500 mb-1;
+  }
+}
+
+@keyframes pulse-ring {
+  0% { transform: scale(0.9); opacity: 0.7; }
+  70% { transform: scale(1.35); opacity: 0; }
+  100% { opacity: 0; }
+}
+.pulse-ring::before {
+  content: "";
+  position: absolute;
+  inset: -10px;
+  border-radius: 9999px;
+  border: 3px solid currentColor;
+  animation: pulse-ring 1.4s ease-out infinite;
+}
