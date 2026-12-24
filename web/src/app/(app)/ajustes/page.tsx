@@ -114,6 +114,14 @@ export default function Settings() {
             <p className="mt-1 text-xs text-slate-500">Algunos prospectos hablan acelerado y te ponen nervioso. El hunter no sabe de antemano cuándo le toca; se ve en los resultados.</p>
           </div>
           <div>
+            <label className="label">Reacciones del cliente mientras hablas</label>
+            <select className="input" disabled={!coach} value={s.voice.backchannel === false ? "0" : "1"} onChange={(e) => save({ backchannel: e.target.value === "1" })}>
+              <option value="1">Sí: dice “ya”, “okey”, “ya veo” y “a ver…” como en una llamada real</option>
+              <option value="0">No: escucha en silencio</option>
+            </select>
+            <p className="mt-1 text-xs text-slate-500">Hace la conversación más natural y tapa la espera mientras el cliente piensa. Funciona mejor con audífonos.</p>
+          </div>
+          <div>
             <label className="label">Modo por defecto</label>
             <select className="input" disabled={!coach} value={s.voice.hands_free ? "1" : "0"} onChange={(e) => save({ hands_free: e.target.value === "1" })}>
               <option value="1">Manos libres</option>

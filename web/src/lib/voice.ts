@@ -13,6 +13,7 @@ export function voiceSettings() {
     fast_talkers: getSetting("fast_talkers", "sometimes") as "never" | "sometimes" | "always",
     silence_ms: Number(getSetting("silence_ms", "900")),
     hands_free: getSetting("hands_free", "1") === "1",
+    backchannel: getSetting("backchannel", "1") === "1",
   };
 }
 

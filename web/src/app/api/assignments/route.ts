@@ -1,6 +1,6 @@
 import { requireUser, HttpError } from "@/lib/auth";
 import { body, route } from "@/lib/api";
-import { all, run } from "@/lib/db";
+import { all, run, logChange } from "@/lib/db";
 import { progressFor, type AssignmentRow } from "@/lib/calls";
 import { assignmentView, setMembers, validateAssignment, type AssignmentInput } from "@/lib/assignments";
 
@@ -64,5 +64,6 @@ export const POST = route(async (req) => {
     Date.now(),
   );
   setMembers(id, b.members ?? []);
+  logChange("tareas", user.name, `Creó la tarea «${v.title}»`, `Plazo ${v.due_date}, meta ${v.target_calls ?? 10} llamados, exigencia ${v.strictness ?? 3} de 5, nota mínima ${v.min_score ?? 70}.`);
   return Response.json({ ok: true, id });
 });

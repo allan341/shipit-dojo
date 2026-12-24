@@ -26,7 +26,7 @@ export interface CallAssignment {
 }
 
 interface VoiceCfg {
-  settings: { tts_engine: string; stt_engine: string; silence_ms: number; hands_free: boolean };
+  settings: { tts_engine: string; stt_engine: string; silence_ms: number; hands_free: boolean; backchannel?: boolean };
   service: { ok: boolean };
 }
 
@@ -127,6 +127,7 @@ export default function CallScreen({
       handsFree,
       bargeIn,
       phoneEffect,
+      backchannel: (cfg?.settings.backchannel ?? true) && tts === "server",
       onPhase: setPhase,
       onLevel: setLevel,
       onTurn: (role, text, partial) =>

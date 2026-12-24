@@ -63,7 +63,8 @@ Manual paso a paso para la head of sales: [docs/manual-coach.md](docs/manual-coa
    - con qué clientes (por dificultad o elegidos uno a uno);
    - a quién se le asigna, con un **foco personal** por persona. Si el hunter no cumple su foco, el llamado no se aprueba aunque saque buena nota.
 3. **Equipo**: progreso de cada hunter por tarea (hecha, en curso o no cumplida), su promedio, sus reuniones y su punto más flojo.
-4. En cada llamado puedes escuchar el audio del hunter turno por turno, dejar comentarios en un momento puntual y volver a evaluarlo.
+4. **Cambios**: registro de actualizaciones de la app (`web/src/content/changelog.ts`, se edita al publicar una versión) y de cambios de ajustes, usuarios y tareas (se guardan solos), con un asistente para preguntar por ellos.
+5. En cada llamado puedes escuchar el audio del hunter turno por turno, dejar comentarios en un momento puntual y volver a evaluarlo.
 
 **Hunters**
 1. Entran con su correo y PIN. En **Mis tareas** aprietan "Siguiente llamado" y les toca un cliente al azar.
@@ -91,6 +92,7 @@ El navegador solo da permiso al micrófono en `localhost` o en sitios con **http
 - **Voz del cliente**: Kokoro (la más natural), las voces de macOS, OmniVoice (experimental) o la voz del navegador.
 - **Reconocimiento de voz**: por defecto **Rápido**: Chrome transcribe mientras el hunter habla (así el cliente contesta antes; la voz pasa por el servicio de Google) y Whisper, en paralelo y local, reemplaza ese texto por uno más preciso, que es el que usa la evaluación y escucha el coach. También hay "Solo Whisper" (todo local, más lento) y "Solo navegador".
 - **Silencio para cerrar el turno**: 0,9 s por defecto.
+- **Reacciones del cliente mientras hablas**: en las pausas breves el cliente dice “ya”, “okey”, “ya veo” o “claro”, y si la respuesta tarda dice “a ver…” o “bueno…”. Se generan con la voz del cliente al empezar el llamado. Se evitaron “mm”, “ajá” y “eh” porque Kokoro los pronuncia mal.
 - **Clientes que hablan rápido**: Nunca, A veces (1 de cada 4 llamados) o Siempre. Entrena los nervios.
 
 ## Dónde quedan los datos

@@ -99,6 +99,15 @@ CREATE TABLE IF NOT EXISTS settings (
   value TEXT NOT NULL
 );
 
+CREATE TABLE IF NOT EXISTS change_log (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  at INTEGER NOT NULL,
+  kind TEXT NOT NULL,
+  who TEXT NOT NULL,
+  summary TEXT NOT NULL,
+  detail TEXT NOT NULL DEFAULT ''
+);
+
 CREATE INDEX IF NOT EXISTS idx_calls_user ON calls(user_id, created_at);
 CREATE INDEX IF NOT EXISTS idx_calls_assignment ON calls(assignment_id);
 CREATE INDEX IF NOT EXISTS idx_eval_call ON evaluations(call_id, created_at);
@@ -144,4 +153,14 @@ export function getSetting(key: string, fallback: string): string {
 
 export function setSetting(key: string, value: string) {
   run("INSERT INTO settings(key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value", key, value);
+}
+
+/** Registro de cambios hechos dentro de la app (ajustes, usuarios, tareas). */
+export type ChangeKind = "ajustes" | "usuarios" | "tareas";
+export function logChange(kind: ChangeKind, who: string, summary: string, detail = "") {
+  try {
+    run("INSERT INTO change_log (at, kind, who, summary, detail) VALUES (?, ?, ?, ?, ?)", Date.now(), kind, who, summary, detail);
+  } catch (e) {
+    console.warn("[cambios] no se pudo registrar:", e instanceof Error ? e.message : e);
+  }
 }

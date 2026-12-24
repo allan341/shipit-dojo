@@ -20,6 +20,8 @@ export interface EngineOptions {
   handsFree: boolean;
   bargeIn: boolean;
   phoneEffect: boolean;
+  /** El cliente reacciona mientras el hunter habla ("ajá", "ya") y llena la espera mientras piensa ("a ver…"). */
+  backchannel?: boolean;
   onPhase: (p: Phase) => void;
   onLevel: (rms: number) => void;
   onTurn: (role: "hunter" | "prospect" | "event", text: string, partial?: boolean) => void;
@@ -28,6 +30,17 @@ export interface EngineOptions {
 }
 
 const NO_SPEECH_TIMEOUT_MS = 9000;
+
+// Reacciones cortas del cliente. Se generan con su voz al empezar el llamado para sonar al instante.
+// Solo palabras que Kokoro pronuncia bien: "mm", "ajá", "eh" y "sí" sueltos salen deformes (probado con Whisper).
+const LISTEN_SOUNDS = ["Ya.", "Okey.", "Ya veo.", "Claro."];
+const LISTEN_SOUNDS_FAST = ["Ya.", "Okey."];
+const THINK_SOUNDS = ["A ver.", "Bueno…"];
+const BC_MIN_SPEECH_MS = 2500; // el hunter tiene que llevar un rato hablando
+const BC_GAP_MS = 4500; // mínimo entre reacciones
+const BC_PAUSE_MIN_MS = 220; // pausa breve del hunter (respira, termina una idea)
+const BC_PAUSE_MAX_MS = 520;
+const THINK_AFTER_MS = 1100; // si la respuesta tarda más que esto, el cliente "piensa en voz alta"
 
 function cleanSpoken(s: string) {
   return s
@@ -86,6 +99,14 @@ export class CallEngine {
   private turnAbort: AbortController | null = null;
   /** el cliente de este llamado habla rápido: sin pausas entre frases */
   private fastPace = false;
+  private listenClips: AudioBuffer[] = [];
+  private listenClipsFast: AudioBuffer[] = [];
+  private thinkClips: AudioBuffer[] = [];
+  private lastBcAt = 0;
+  private bcEndAt = 0;
+  private bcPauseChecked = false;
+  private thinkTimer: ReturnType<typeof setTimeout> | null = null;
+  private fillerDone: Promise<void> = Promise.resolve();
 
   constructor(o: EngineOptions) {
     this.o = o;
@@ -134,12 +155,100 @@ export class CallEngine {
     this.setPhase("prospect");
     this.enqueueSpeech(j.opening);
     void this.drainQueue();
+    if (this.o.backchannel && this.o.tts === "server") setTimeout(() => void this.loadClips(), 1500);
+  }
+
+  /** Genera las reacciones cortas con la voz de este cliente (una por una, para no atrasar sus frases). */
+  private async loadClips() {
+    const get = async (texts: string[]) => {
+      const out: AudioBuffer[] = [];
+      for (const t of texts) {
+        if (this.ended) break;
+        const b = await this.fetchTts(t, false);
+        if (b && b !== "browser") out.push(b);
+      }
+      return out;
+    };
+    this.listenClips = await get(LISTEN_SOUNDS);
+    this.thinkClips = await get(THINK_SOUNDS);
+    this.listenClipsFast = await get(LISTEN_SOUNDS_FAST);
+  }
+
+  private pick(list: AudioBuffer[]) {
+    return list[Math.floor(Math.random() * list.length)];
+  }
+
+  /** Suena una reacción corta encima de la llamada, sin pasar por la cola de frases. */
+  private playClip(buf: AudioBuffer, gain: number): Promise<void> {
+    return new Promise((resolve) => {
+      if (!this.ctx) return resolve();
+      const ctx = this.ctx;
+      const src = ctx.createBufferSource();
+      src.buffer = buf;
+      const g = ctx.createGain();
+      g.gain.value = gain;
+      src.connect(g);
+      let node: AudioNode = g;
+      if (this.o.phoneEffect) {
+        const hp = ctx.createBiquadFilter();
+        hp.type = "highpass";
+        hp.frequency.value = 320;
+        const lp = ctx.createBiquadFilter();
+        lp.type = "lowpass";
+        lp.frequency.value = 3400;
+        node.connect(hp);
+        hp.connect(lp);
+        node = lp;
+      }
+      node.connect(ctx.destination);
+      src.onended = () => resolve();
+      src.start();
+    });
+  }
+
+  /** Mientras el hunter habla: en una pausa breve, a veces el cliente dice "ajá" / "ya". */
+  private maybeListenSound(now: number, level: number, thr: number) {
+    if (!this.o.backchannel || !this.speaking || this.phase !== "hunter") return;
+    if (level > thr) {
+      this.bcPauseChecked = false;
+      return;
+    }
+    const pause = now - this.lastVoiceAt;
+    if (this.bcPauseChecked || pause < BC_PAUSE_MIN_MS || pause > BC_PAUSE_MAX_MS) return;
+    if (now - this.speechStartAt < BC_MIN_SPEECH_MS || now - this.lastBcAt < BC_GAP_MS) return;
+    this.bcPauseChecked = true; // se decide una vez por pausa
+    const clips = this.fastPace && this.listenClipsFast.length ? this.listenClipsFast : this.listenClips;
+    if (!clips.length || Math.random() > (this.fastPace ? 0.6 : 0.45)) return;
+    const clip = this.pick(clips);
+    this.lastBcAt = now;
+    // mientras suena (y un poco después) no se cuenta como silencio del hunter ni como su voz
+    this.bcEndAt = now + clip.duration * 1000 + 250;
+    void this.playClip(clip, 0.6);
+  }
+
+  /** Si la respuesta tarda, el cliente llena la espera ("a ver…") como haría una persona. */
+  private armThinkSound() {
+    if (this.thinkTimer) clearTimeout(this.thinkTimer);
+    this.thinkTimer = null;
+    if (!this.o.backchannel || !this.thinkClips.length) return;
+    this.thinkTimer = setTimeout(() => {
+      this.thinkTimer = null;
+      if (this.ended || this.prospectCut || this.phase !== "thinking" || this.playing || this.playQueue.length) return;
+      if (Math.random() > 0.55) return;
+      this.fillerDone = this.playClip(this.pick(this.thinkClips), 0.85).then(() => new Promise((r) => setTimeout(r, 120)));
+    }, THINK_AFTER_MS);
+  }
+
+  private cancelThinkSound() {
+    if (this.thinkTimer) clearTimeout(this.thinkTimer);
+    this.thinkTimer = null;
   }
 
   /** El hunter corta. */
   async hangup() {
     if (this.ended) return;
     this.ended = true;
+    this.cancelThinkSound();
     this.stopPlayback();
     this.turnAbort?.abort();
     this.stopRecorder(true);
@@ -226,8 +335,9 @@ export class CallEngine {
       return;
     }
 
+    const inClip = now < this.bcEndAt;
     if (this.o.handsFree) {
-      if (level > thr) {
+      if (level > thr && !inClip) {
         this.voiceFrames++;
         this.lastVoiceAt = now;
         if (!this.speaking && this.voiceFrames >= 3) {
@@ -238,12 +348,16 @@ export class CallEngine {
       } else if (!this.speaking) {
         this.voiceFrames = 0;
       }
-      if (this.speaking && now - this.lastVoiceAt > this.o.silenceMs) {
+      if (this.speaking && now - Math.max(this.lastVoiceAt, this.bcEndAt) > this.o.silenceMs) {
         void this.endHunterTurn();
         return;
       }
-    } else if (this.speaking && level > thr) {
+      this.maybeListenSound(now, inClip ? 0 : level, thr);
+    } else if (this.speaking && level > thr && !inClip) {
       this.lastVoiceAt = now;
+      this.bcPauseChecked = false;
+    } else if (this.speaking) {
+      this.maybeListenSound(now, inClip ? 0 : level, thr);
     }
 
     // monólogo demasiado largo: el prospecto pierde la paciencia
@@ -261,6 +375,7 @@ export class CallEngine {
   }
 
   private bargeInNow() {
+    this.cancelThinkSound();
     this.bargeFrames = 0;
     this.prospectCut = true;
     this.interruptedProspect = true;
@@ -482,6 +597,8 @@ export class CallEngine {
     this.hangupPending = false;
     this.prospectCut = false;
     this.playQueue = [];
+    this.fillerDone = Promise.resolve();
+    if (payload.text) this.armThinkSound();
     let buffer = "";
     let shown = "";
     let queued = 0; // frases ya enviadas a la voz en este turno
@@ -569,7 +686,7 @@ export class CallEngine {
     if (!this.playing) void this.drainQueue();
   }
 
-  private async fetchTts(text: string): Promise<AudioBuffer | "browser" | null> {
+  private async fetchTts(text: string, readPace = true): Promise<AudioBuffer | "browser" | null> {
     try {
       const r = await fetch("/api/voice/tts", {
         method: "POST",
@@ -577,7 +694,7 @@ export class CallEngine {
         body: JSON.stringify({ text, personaId: this.o.personaId, callId: this.o.callId }),
       });
       if (!r.ok) throw new Error();
-      this.fastPace = r.headers.get("X-Pace") === "rapido";
+      if (readPace) this.fastPace = r.headers.get("X-Pace") === "rapido";
       const ab = await r.arrayBuffer();
       return await this.ctx!.decodeAudioData(ab);
     } catch {
@@ -592,6 +709,10 @@ export class CallEngine {
     while (this.playQueue.length && !this.ended && !this.prospectCut) {
       const item = this.playQueue.shift()! as Promise<AudioBuffer | "browser" | null> & { text?: string };
       const audio = await item;
+      if (played === 0) {
+        this.cancelThinkSound();
+        await this.fillerDone;
+      }
       if (this.ended || this.prospectCut) break;
       // Pausa natural entre frases (salvo que este cliente hable rápido).
       if (played++ > 0 && !this.fastPace) await new Promise((r) => setTimeout(r, 220));

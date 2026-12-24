@@ -23,6 +23,7 @@ const COACH_NAV = [
   { href: "/llamadas", label: "Llamados" },
   { href: "/personajes", label: "Personajes" },
   { href: "/coach/equipo", label: "Usuarios" },
+  { href: "/coach/cambios", label: "Cambios" },
   { href: "/ajustes", label: "Ajustes" },
 ];
 

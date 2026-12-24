@@ -76,6 +76,7 @@ Al terminar el plazo, cada tarea queda **hecha** o **no cumplida** según la met
 - Puedes **escuchar el audio del hunter** turno por turno.
 - Puedes **dejar un comentario** en un momento puntual del llamado. El hunter lo ve en su evaluación.
 - Si cambiaste la exigencia o crees que la nota no es justa, aprieta **Volver a evaluar**.
+- **Cambios**: el registro de todo lo que cambió en el Dojo (mejoras de la app y cambios de ajustes, usuarios y tareas), con fecha y quién lo hizo. Arriba hay un recuadro para preguntar en palabras simples, por ejemplo “¿cuándo se cambió la exigencia?” o “¿qué cambió esta semana?”.
 
 ---
 
@@ -102,6 +103,7 @@ En **Ajustes** (solo lo ves tú):
 | Reconocimiento de tu voz | Rápido (recomendado) | El cliente contesta antes. |
 | Silencio para cerrar tu turno | 0,9 s | Cuánto silencio espera el cliente antes de contestar. Si interrumpe a los hunters, súbelo. |
 | Clientes que hablan rápido | A veces | Uno de cada cuatro llamados, el cliente habla rápido y apura al hunter. Sirve para entrenar los nervios. |
+| Reacciones del cliente mientras hablas | Sí | El cliente dice “ya”, “okey” o “ya veo” en las pausas del hunter, y “a ver…” si se demora en contestar. Suena más natural. |
 | Modo por defecto | Manos libres | Cada hunter lo puede cambiar en su llamado. |
 
 ---

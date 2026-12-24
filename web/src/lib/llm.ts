@@ -112,3 +112,23 @@ export async function runEvaluator(system: string, user: string, schema: Record<
     .join("");
   return { json: JSON.parse(text), model: final.model };
 }
+
+/** Respuesta corta a una pregunta sobre el registro de cambios (sin streaming: es breve). */
+export async function askAboutChanges(system: string, question: string): Promise<string> {
+  const final = await client().beta.messages.create({
+    model: MODEL,
+    max_tokens: 2000,
+    betas: [FALLBACK_BETA],
+    fallbacks: "default",
+    thinking: { type: "adaptive" },
+    output_config: { effort: "low" },
+    system,
+    messages: [{ role: "user", content: question }],
+  });
+  if (final.stop_reason === "refusal") return "No pude responder esa pregunta.";
+  return final.content
+    .filter((b): b is Extract<BetaContentBlock, { type: "text" }> => b.type === "text")
+    .map((b) => b.text)
+    .join("")
+    .trim();
+}
