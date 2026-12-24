@@ -64,6 +64,19 @@ type SR = {
   onerror: ((e: { error: string }) => void) | null;
 };
 
+// El reconocimiento de Chrome está en español y escribe mal las palabras en inglés que se dicen
+// en un llamado ("soy CEO de Shipit" sale "soy see you de shippet"). Se corrigen las más comunes
+// antes de mandárselas al cliente; Whisper igual corrige el texto completo para la evaluación.
+const BRAND_FIXES: [RegExp, string][] = [
+  [/\b(shippet|shippit|ship it|shipped|chip it|chipit|chipi|shipi|ship)\b/gi, "Shipit"],
+  [/\b(see you|si you|si yu|sí you)\b/gi, "CEO"],
+  [/\bcheck out\b/gi, "checkout"],
+  [/\b(multi ?courier|multi ?curier|multi ?currier|multi ?kurier)\b/gi, "multicourier"],
+];
+export function fixBrandWords(text: string): string {
+  return BRAND_FIXES.reduce((t, [re, to]) => t.replace(re, to), text);
+}
+
 export class CallEngine {
   private o: EngineOptions;
   private phase: Phase = "idle";
@@ -468,7 +481,7 @@ export class CallEngine {
   private takeRecognitionNow(): string {
     const r = this.recognition;
     this.recognition = null;
-    const text = this.srText.trim();
+    const text = fixBrandWords(this.srText.trim());
     this.srText = "";
     if (r) {
       r.onend = null;

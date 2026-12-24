@@ -10,6 +10,16 @@ export interface AppChange {
 
 export const APP_CHANGES: AppChange[] = [
   {
+    date: "2026-12-24",
+    summary: "Link fijo para entrar al Dojo",
+    detail: "Ahora se entra siempre por https://shipit-dojo.shipit-piloto.workers.dev, aunque Allan reinicie la app. Si su Mac está apagado, el link avisa «El Dojo está apagado».",
+  },
+  {
+    date: "2026-12-24",
+    summary: "El cliente entiende mejor «Shipit», «CEO» y otras palabras en inglés",
+    detail: "El transcriptor rápido de Chrome escribía mal las palabras en inglés (ej. «soy CEO de Shipit» salía «soy see you de shippet») y el cliente contestaba como si no hubiera escuchado. Ahora se corrigen antes de llegar al cliente, y el cliente entiende las marcas por cómo suenan. La evaluación ya usaba el texto corregido de Whisper.",
+  },
+  {
     date: "2026-12-23",
     summary: "Registro de cambios y asistente para preguntar por ellos",
     detail: "Nueva pestaña Cambios (solo coach): lista las actualizaciones de la app y los cambios de ajustes, usuarios y tareas, con quién y cuándo. Tiene un asistente al que se le pregunta en palabras simples (ej. «¿cuándo se cambió la exigencia?»).",

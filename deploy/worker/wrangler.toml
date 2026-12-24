@@ -1,0 +1,6 @@
+# Link fijo del Dojo en workers.dev: el Worker reenvía todo al túnel que corre en el Mac.
+# ./scripts/publicar.sh lo vuelve a desplegar con la dirección nueva del túnel cada vez que lo abre.
+name = "shipit-dojo"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+workers_dev = true

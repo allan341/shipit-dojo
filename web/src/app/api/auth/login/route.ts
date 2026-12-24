@@ -8,6 +8,13 @@ const MAX_FAILS_PER_IP = 15;
 const fails = new Map<string, number[]>();
 
 function clientIp(req: Request) {
+  // Por el link fijo (Worker en workers.dev) todas las visitas llegan desde Cloudflare: el Worker
+  // manda la IP real con una clave que solo conocen él y la app.
+  const key = process.env.DOJO_PROXY_KEY;
+  if (key && req.headers.get("x-dojo-proxy-key") === key) {
+    const real = req.headers.get("x-dojo-client-ip");
+    if (real) return real;
+  }
   return req.headers.get("cf-connecting-ip") || req.headers.get("x-forwarded-for")?.split(",")[0].trim() || "local";
 }
 function recentFails(ip: string) {

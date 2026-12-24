@@ -20,3 +20,6 @@ web/next-env.d.ts
 
 # investigación interna (notas de CRM): no se publica
 research/
+
+# caché local de wrangler (datos de la cuenta de Cloudflare)
+.wrangler/

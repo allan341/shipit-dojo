@@ -2,7 +2,8 @@
 # Deja el Dojo disponible por internet con https (para que el micrófono funcione en otros
 # computadores) usando un túnel de Cloudflare desde este Mac. La voz y los datos siguen aquí.
 # Uso: ./scripts/publicar.sh      → levanta la app si no está, abre el túnel e imprime el link.
-# El link (https://….trycloudflare.com) cambia cada vez que se vuelve a correr este script.
+# El túnel (https://….trycloudflare.com) cambia cada vez, pero el link fijo de workers.dev
+# (deploy/worker) se actualiza solo para apuntar al túnel nuevo.
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT"
@@ -41,5 +42,16 @@ echo "$URL" >logs/url-publica.txt
 # 3) Que el Mac no se duerma mientras el túnel esté abierto
 nohup caffeinate -ims -w "$(cat logs/tunnel.pid)" >/dev/null 2>&1 &
 
-echo "✓ Dojo publicado en: $URL"
-echo "  (queda en logs/url-publica.txt; el Mac debe seguir prendido y conectado)"
+# 4) Link fijo: el Worker de workers.dev pasa a apuntar al túnel nuevo
+FIXED=""
+if (cd deploy/worker && WRANGLER_HIDE_BANNER=true npx --yes wrangler@4 deploy --var "ORIGIN:$URL" >"$ROOT/logs/worker.log" 2>&1); then
+  FIXED="$(grep -oE 'https://[a-z0-9.-]+\.workers\.dev' logs/worker.log | head -1 || true)"
+fi
+
+if [ -n "$FIXED" ]; then
+  echo "$FIXED" >logs/url-fija.txt
+  echo "✓ Dojo publicado en: $FIXED"
+  echo "  (túnel de hoy: $URL; el Mac debe seguir prendido y conectado)"
+else
+  echo "⚠ No se pudo actualizar el link fijo (ver logs/worker.log). Link de hoy: $URL"
+fi
